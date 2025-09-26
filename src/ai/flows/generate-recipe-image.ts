@@ -36,7 +36,7 @@ const generateRecipeImageFlow = ai.defineFlow(
   async input => {
     const { media } = await ai.generate({
       model: 'googleai/imagen-4.0-fast-generate-001',
-      prompt: `A high-quality, realistic image of the completed dish for the recipe: "${input.recipeName}". The image should clearly represent the food, styled like a professional recipe photo. Do not include text, watermarks, or extra objects—just the dish itself, well-plated.`,
+      prompt: `Generate a high-quality, realistic image of the completed dish for the recipe: "${input.recipeName}". The image must be visually appealing and accurately represent the specified dish. It should be styled like a professional food photograph for a cookbook. Ensure there is no text, no watermarks, and no distracting objects in the background. The focus should be solely on the well-plated dish itself.`,
     });
 
     if (!media.url) {
