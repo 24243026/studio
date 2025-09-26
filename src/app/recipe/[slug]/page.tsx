@@ -1,12 +1,14 @@
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getRecipeDetails } from '@/app/actions';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import FavoriteButton from '@/components/pantry-pal/favorite-button';
 import { ArrowLeft, ChefHat } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import RecipeImage from '@/components/pantry-pal/recipe-image';
+import { Suspense } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type RecipePageProps = {
   params: {
@@ -14,16 +16,21 @@ type RecipePageProps = {
   };
 };
 
+const RecipeImageSkeleton = () => {
+    return (
+        <div className="relative h-64 sm:h-80 w-full">
+            <Skeleton className="h-full w-full rounded-t-lg" />
+        </div>
+    );
+}
+
 export default async function RecipePage({ params }: RecipePageProps) {
   const recipeName = decodeURIComponent(params.slug);
   const { details, error } = await getRecipeDetails(recipeName);
 
   if (error || !details) {
-    // We could show an error page here
     notFound();
   }
-
-  const placeholderImage = PlaceHolderImages.find(img => img.id === 'recipe-placeholder');
 
   return (
     <div className="bg-background min-h-screen">
@@ -36,17 +43,9 @@ export default async function RecipePage({ params }: RecipePageProps) {
                 </Link>
             </Button>
           <Card>
-            {placeholderImage && (
-                <div className="relative h-64 sm:h-80 w-full">
-                    <Image
-                        src={placeholderImage.imageUrl}
-                        alt={placeholderImage.description}
-                        data-ai-hint={placeholderImage.imageHint}
-                        fill
-                        className="object-cover rounded-t-lg"
-                    />
-                </div>
-            )}
+            <Suspense fallback={<RecipeImageSkeleton />}>
+                <RecipeImage recipeName={recipeName} />
+            </Suspense>
             <CardHeader className="flex flex-row items-start justify-between gap-4">
                 <div>
                     <CardTitle className="text-3xl font-headline">{recipeName}</CardTitle>

@@ -2,6 +2,7 @@
 
 import { generateRecipes } from '@/ai/flows/generate-recipes-from-ingredients';
 import { generateRecipeVariations } from '@/ai/flows/generate-recipe-variations';
+import { generateRecipeImage } from '@/ai/flows/generate-recipe-image';
 
 export async function getRecipes(ingredients: string) {
   if (!ingredients) {
@@ -28,4 +29,14 @@ export async function getRecipeDetails(recipeName: string) {
     console.error(e);
     return { error: 'Failed to load recipe details. Please try again.' };
   }
+}
+
+export async function getRecipeImage(recipeName: string) {
+    try {
+        const result = await generateRecipeImage({ recipeName });
+        return { imageUrl: result.imageUrl };
+    } catch (e) {
+        console.error(e);
+        return { error: 'Failed to generate recipe image. Please try again.' };
+    }
 }
